@@ -1,0 +1,309 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[      9345,        299]
+NotebookOptionsPosition[      7847,        263]
+NotebookOutlinePosition[      8249,        279]
+CellTagsIndexPosition[      8206,        276]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["\<\
+Actividad 11 - Matriz Jacobiana y Ecuaciones de la Perturbacion\
+\>", "Title",ExpressionUUID->"f474df73-4c7f-4d9c-b828-03a1432587ac"],
+
+Cell[TextData[{
+ "Pendulo acoplado a un resorte horizontal. Estado ",
+ StyleBox["x = (r, th, v, w)", "InlineFormula"],
+ ", con v = r' y w = th'. Parametros: ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{
+    RowBox[{
+     TemplateBox[<|
+      "boxes" -> FormBox["\[Mu]", TraditionalForm], "errors" -> {}, "input" -> 
+       "\\mu", "state" -> "Boxes"|>,
+      "TeXAssistantTemplate"], "=", " ", 
+     RowBox[{"M", "/", "m"}]}], "\[IndentingNewLine]"}], TraditionalForm]],
+  ExpressionUUID->"c3163846-db70-4a42-a768-d0be5ed4163d"],
+ " , ",
+ Cell[BoxData[
+  FormBox[
+   TemplateBox[<|"boxes" -> FormBox[
+       RowBox[{"\[Kappa]", "\[LongEqual]", 
+         StyleBox["k", "TI"], "/", 
+         StyleBox["m", "TI"]}], TraditionalForm], "errors" -> {}, "input" -> 
+     "\\kappa = k/m", "state" -> "Boxes"|>,
+    "TeXAssistantTemplate"], TraditionalForm]],ExpressionUUID->
+  "bdd2acdd-5514-4046-a095-8edd2b17eb16"],
+ ", ",
+ Cell[BoxData[
+  FormBox[
+   RowBox[{"r_", 
+    TemplateBox[<|
+     "boxes" -> FormBox["0", TraditionalForm], "errors" -> {}, "input" -> "0",
+       "state" -> "Boxes"|>,
+     "TeXAssistantTemplate"]}], TraditionalForm]],ExpressionUUID->
+  "e4ce3a06-2e77-4432-9f89-88a15fce00be"],
+ ", g, gr (gamma_r) y gth (gamma_theta)."
+}], "Text",
+ CellChangeTimes->{
+  4.005642435078978*^9, {4.005642476187809*^9, 
+   4.005642546013381*^9}},ExpressionUUID->"03da0957-cbc9-4494-8ee7-\
+9612f4e801d8"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+ClearAll[\"Global`*\"];
+
+ar = (r w^2 + g Cos[th] - kappa (r - r0))/(1 + mu) - gr v;
+ath = -(2 v w + g Sin[th])/r - gth w;
+
+X = {r, th, v, w};
+F = {v, w, ar, ath};
+
+MatrixForm[F]\
+\>", "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"117b2ac1-6e9e-4fcd-9b67-c902c316f933"],
+
+Cell[BoxData[
+ TagBox[
+  RowBox[{"(", "\[NoBreak]", 
+   TagBox[GridBox[{
+      {"v"},
+      {"w"},
+      {
+       RowBox[{
+        RowBox[{
+         RowBox[{"-", "gr"}], " ", "v"}], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{
+           RowBox[{"-", "kappa"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"r", "-", "r0"}], ")"}]}], "+", 
+          RowBox[{"r", " ", 
+           SuperscriptBox["w", "2"]}], "+", 
+          RowBox[{"g", " ", 
+           RowBox[{"Cos", "[", "th", "]"}]}]}], 
+         RowBox[{"1", "+", "mu"}]]}]},
+      {
+       RowBox[{
+        RowBox[{
+         RowBox[{"-", "gth"}], " ", "w"}], "+", 
+        FractionBox[
+         RowBox[{
+          RowBox[{
+           RowBox[{"-", "2"}], " ", "v", " ", "w"}], "-", 
+          RowBox[{"g", " ", 
+           RowBox[{"Sin", "[", "th", "]"}]}]}], "r"]}]}
+     },
+     GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+     GridBoxSpacings->{"Columns" -> {
+         Offset[0.27999999999999997`], {
+          Offset[0.5599999999999999]}, 
+         Offset[0.27999999999999997`]}, "Rows" -> {
+         Offset[0.2], {
+          Offset[0.4]}, 
+         Offset[0.2]}}],
+    Column], "\[NoBreak]", ")"}],
+  Function[BoxForm`e$, 
+   MatrixForm[BoxForm`e$]]]], "Output",
+ CellChangeTimes->{4.005642562967691*^9},
+ CellLabel->
+  "Out[9]//MatrixForm=",ExpressionUUID->"2628ed6f-df82-471b-ae4c-\
+2ac403e2b80b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["2. Matriz jacobiana", "Section",ExpressionUUID->"87e36d10-1dc3-46ed-848b-1d92457aedc7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+J = Simplify[D[F, {X}]];
+MatrixForm[J]\
+\>", "Input",
+ CellLabel->"In[10]:=",ExpressionUUID->"e4f9c97d-558c-4a49-9725-e0a5f14dc31a"],
+
+Cell[BoxData[
+ TagBox[
+  RowBox[{"(", "\[NoBreak]", GridBox[{
+     {"0", "0", "1", "0"},
+     {"0", "0", "0", "1"},
+     {
+      FractionBox[
+       RowBox[{
+        RowBox[{"-", "kappa"}], "+", 
+        SuperscriptBox["w", "2"]}], 
+       RowBox[{"1", "+", "mu"}]], 
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{"g", " ", 
+         RowBox[{"Sin", "[", "th", "]"}]}], 
+        RowBox[{"1", "+", "mu"}]]}], 
+      RowBox[{"-", "gr"}], 
+      FractionBox[
+       RowBox[{"2", " ", "r", " ", "w"}], 
+       RowBox[{"1", "+", "mu"}]]},
+     {
+      FractionBox[
+       RowBox[{
+        RowBox[{"2", " ", "v", " ", "w"}], "+", 
+        RowBox[{"g", " ", 
+         RowBox[{"Sin", "[", "th", "]"}]}]}], 
+       SuperscriptBox["r", "2"]], 
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{"g", " ", 
+         RowBox[{"Cos", "[", "th", "]"}]}], "r"]}], 
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{"2", " ", "w"}], "r"]}], 
+      RowBox[{
+       RowBox[{"-", "gth"}], "-", 
+       FractionBox[
+        RowBox[{"2", " ", "v"}], "r"]}]}
+    },
+    GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+    GridBoxSpacings->{"Columns" -> {
+        Offset[0.27999999999999997`], {
+         Offset[0.7]}, 
+        Offset[0.27999999999999997`]}, "Rows" -> {
+        Offset[0.2], {
+         Offset[0.4]}, 
+        Offset[0.2]}}], "\[NoBreak]", ")"}],
+  Function[BoxForm`e$, 
+   MatrixForm[BoxForm`e$]]]], "Output",
+ CellChangeTimes->{4.005642567260096*^9},
+ CellLabel->
+  "Out[11]//MatrixForm=",ExpressionUUID->"d7f9215d-53ae-42f6-af9b-\
+ea3272c18960"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["3. Ecuaciones de la perturbacion infinitesimal", "Section",ExpressionUUID->"13e7f30a-6b74-49d2-b28f-047010ad831d"],
+
+Cell["\<\
+Para una trayectoria cercana x + dx, a primer orden: dx' = J(x) dx.\
+\>", "Text",ExpressionUUID->"207e2f4b-63f6-494e-ac06-a5dd57c559c7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+dx = {dr, dth, dv, dw};
+dxdot = Simplify[J . dx];
+
+Column[Thread[{ddr, ddth, ddv, ddw} == dxdot]]\
+\>", "Input",
+ CellLabel->"In[12]:=",ExpressionUUID->"a9f00fa8-258c-4cea-a46c-7903f8e08561"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     RowBox[{"ddr", "\[Equal]", "dv"}]},
+    {
+     RowBox[{"ddth", "\[Equal]", "dw"}]},
+    {
+     RowBox[{"ddv", "\[Equal]", 
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"dr", " ", "kappa"}], "+", 
+         RowBox[{"dv", " ", "gr", " ", 
+          RowBox[{"(", 
+           RowBox[{"1", "+", "mu"}], ")"}]}], "-", 
+         RowBox[{"2", " ", "dw", " ", "r", " ", "w"}], "-", 
+         RowBox[{"dr", " ", 
+          SuperscriptBox["w", "2"]}], "+", 
+         RowBox[{"dth", " ", "g", " ", 
+          RowBox[{"Sin", "[", "th", "]"}]}]}], 
+        RowBox[{"1", "+", "mu"}]]}]}]},
+    {
+     RowBox[{"ddw", "\[Equal]", 
+      RowBox[{"-", 
+       FractionBox[
+        RowBox[{
+         RowBox[{"dw", " ", "gth", " ", 
+          SuperscriptBox["r", "2"]}], "+", 
+         RowBox[{"2", " ", "dw", " ", "r", " ", "v"}], "+", 
+         RowBox[{"2", " ", "dv", " ", "r", " ", "w"}], "-", 
+         RowBox[{"2", " ", "dr", " ", "v", " ", "w"}], "+", 
+         RowBox[{"dth", " ", "g", " ", "r", " ", 
+          RowBox[{"Cos", "[", "th", "]"}]}], "-", 
+         RowBox[{"dr", " ", "g", " ", 
+          RowBox[{"Sin", "[", "th", "]"}]}]}], 
+        SuperscriptBox["r", "2"]]}]}]}
+   },
+   DefaultBaseStyle->"Column",
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Column"]], "Output",
+ CellChangeTimes->{4.0056425758746033`*^9},
+ CellLabel->"Out[15]=",ExpressionUUID->"fc6d9c76-1b2f-48e4-a95e-9c4df18e8479"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1147.5, 593.25},
+WindowMargins->{{-2.25, Automatic}, {Automatic, -22.5}},
+FrontEndVersion->"14.3 para Linux x86 (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"0eb116c6-a6d3-4a35-bb4a-7f26c549bcce"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 143, 2, 157, "Title",ExpressionUUID->"f474df73-4c7f-4d9c-b828-03a1432587ac"],
+Cell[722, 26, 1398, 38, 58, "Text",ExpressionUUID->"03da0957-cbc9-4494-8ee7-9612f4e801d8"],
+Cell[CellGroupData[{
+Cell[2145, 68, 280, 11, 165, "Input",ExpressionUUID->"117b2ac1-6e9e-4fcd-9b67-c902c316f933"],
+Cell[2428, 81, 1409, 46, 117, "Output",ExpressionUUID->"2628ed6f-df82-471b-ae4c-2ac403e2b80b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[3874, 132, 93, 0, 65, "Section",ExpressionUUID->"87e36d10-1dc3-46ed-848b-1d92457aedc7"],
+Cell[CellGroupData[{
+Cell[3992, 136, 142, 4, 46, "Input",ExpressionUUID->"e4f9c97d-558c-4a49-9725-e0a5f14dc31a"],
+Cell[4137, 142, 1581, 52, 117, "Output",ExpressionUUID->"d7f9215d-53ae-42f6-af9b-ea3272c18960"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[5767, 200, 120, 0, 65, "Section",ExpressionUUID->"13e7f30a-6b74-49d2-b28f-047010ad831d"],
+Cell[5890, 202, 146, 2, 33, "Text",ExpressionUUID->"207e2f4b-63f6-494e-ac06-a5dd57c559c7"],
+Cell[CellGroupData[{
+Cell[6061, 208, 201, 6, 80, "Input",ExpressionUUID->"a9f00fa8-258c-4cea-a46c-7903f8e08561"],
+Cell[6265, 216, 1542, 42, 104, "Output",ExpressionUUID->"fc6d9c76-1b2f-48e4-a95e-9c4df18e8479"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+
