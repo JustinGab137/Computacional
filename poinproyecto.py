@@ -1,442 +1,153 @@
-
 import numpy as np
-from numpy import cos, sin, pi
 import matplotlib.pyplot as plt
 
-# -----------------------------------------------------
-# System parameters
-# -----------------------------------------------------
-
-
+# Parámetros físicos y escalas
 
 g = 9.81
-
-M = 2.0
-m = 1.0
-
-mu = M/m
+M, m = 2.0, 1.0
 k = 20.0
-kappa = k/m
+r0 = 2.0
+Et = 1.0                        
+mu = M / m
+r_eq = r0 + m*g/k
+omega0 = np.sqrt(g/r_eq)
+a = g / (r0*omega0**2)
+b = k / (m*omega0**2)
+epsilon = Et / (r0*omega0)**2
 
-r_rest = 2.0
-
-Et = 1.0
-
-# -----------------------------------------------------
-# Energy and admissible radial interval
-# -----------------------------------------------------
-
-def potential(r):
-    return 0.5*kappa*(r-r_rest)**2 - g*r
-
-# Turning points: potential(r) = Et
-
-coefficients = [
-    0.5*kappa,
-    -(kappa*r_rest + g),
-    0.5*kappa*r_rest**2 - Et
-]
-
-roots = np.roots(coefficients)
-
-real_roots = np.real(roots[np.abs(np.imag(roots)) < 1e-10])
-positive_roots = np.sort(real_roots[real_roots > 0])
-
-if len(positive_roots) == 0:
-    raise ValueError("No positive radial turning point.")
-
-rmax = positive_roots[-1]
-
-if len(positive_roots) > 1:
-    rmin = max(0.01, positive_roots[0])
-else:
-    rmin = 0.01
-
-if rmin >= rmax:
-    raise ValueError("Invalid radial interval.")
-
-# -----------------------------------------------------
-# Method parameters
-# -----------------------------------------------------
-
-Tmax = 3000
-DT = 0.01
-Trans = 0
-
-r_stop = 0.01
-omega_min = 1e-6
-
+Tmax, DT, Trans = 3000.0, 0.01, 0
 Nsteps = int(np.ceil(Tmax/DT))
-dt = Tmax/Nsteps
+dtau = omega0*Tmax/Nsteps
+R_stop = 0.01/r0
+W_min = 1e-6/omega0
 
-# -----------------------------------------------------
-# Initial conditions: energy surface
-# -----------------------------------------------------
 
-r_grid = np.linspace(rmin, rmax, 50)
+def potential(R):
+    return 0.5*b*(R-1)**2 - a*R
 
-# Maximum admissible radial velocity
 
-drmax = np.sqrt(
-    2*np.max(Et-potential(r_grid))/(1+mu)
-)
+def energy(R, V, theta, W):
+    return (0.5*(1+mu)*V**2 + 0.5*(R*W)**2
+            + 0.5*b*(R-1)**2 - a*R*np.cos(theta))
 
-dr_grid = np.linspace(-drmax, drmax, 20)
 
-R0, DR0 = np.meshgrid(r_grid, dr_grid)
+def accelerations(R, V, theta, W):
+    radial = (R*W**2 + a*np.cos(theta) - b*(R-1))/(1+mu)
+    angular = -(2*V*W + a*np.sin(theta))/np.maximum(R, R_stop)
+    return radial, angular
 
-r01 = R0.ravel()
-dr01 = DR0.ravel()
 
-# Radicand from the mechanical energy
+def dyn(tau, state):
+    R, V, theta, W = state
+    dV, dW = accelerations(R, V, theta, W)
+    return np.array([V, dV, W, dW])
 
-rad = (
-    2*Et
-    - (1+mu)*dr01**2
-    - kappa*(r01-r_rest)**2
-    + 2*g*r01
-)
-
-# Admissible initial conditions
-
-valid = (
-    (r01 > r_stop)
-    & (rad > 0)
-)
-
-r01 = r01[valid]
-dr01 = dr01[valid]
-rad = rad[valid]
-
-n = len(r01)
-
-if n == 0:
-    raise ValueError("No admissible initial conditions.")
-
-# Positive angular velocity
-
-w0_flat = np.sqrt(rad)/r01
-
-# Initial state: [r, theta, r_dot, theta_dot]
-
-y = np.concatenate([
-    r01,
-    np.zeros(n),
-    dr01,
-    w0_flat
-])
-
-# -----------------------------------------------------
-# Poincare storage
-# -----------------------------------------------------
-
-r_points = [[] for _ in range(n)]
-dr_points = [[] for _ in range(n)]
-
-crossing_count = np.zeros(n, dtype=int)
-active = np.ones(n, dtype=bool)
-
-max_energy_error = np.zeros(n)
-
-# -----------------------------------------------------
-# Equations of motion
-# -----------------------------------------------------
-
-def dyn(t, y):
-
-    r = y[:n]
-    th = y[n:2*n]
-    dr = y[2*n:3*n]
-    w = y[3*n:]
-
-    safe_r = np.maximum(r, r_stop)
-
-    d_r = dr
-    d_th = w
-
-    d_dr = (
-        r*w**2
-        + g*cos(th)
-        - kappa*(r-r_rest)
-    )/(1+mu)
-
-    d_w = -(2*dr*w + g*sin(th))/safe_r
-
-    return np.concatenate([
-        d_r,
-        d_th,
-        d_dr,
-        d_w
-    ])
-
-# -----------------------------------------------------
-# Fourth-order Runge-Kutta method
-# -----------------------------------------------------
 
 def rk4(f, t, y, h):
+    k1 = f(t, y)
+    k2 = f(t+h/2, y+h*k1/2)
+    k3 = f(t+h/2, y+h*k2/2)
+    k4 = f(t+h, y+h*k3)
+    return y + h*(k1+2*k2+2*k3+k4)/6
 
-    k1 = h*f(t, y)
-    k2 = h*f(t+h/2, y+k1/2)
-    k3 = h*f(t+h/2, y+k2/2)
-    k4 = h*f(t+h, y+k3)
 
-    return y+(k1+2*k2+2*k3+k4)/6
+def henon_crossing(R, V, theta, W, target):
+    # Usar theta como variable independiente hasta theta = 2*pi*j.
+    def field(angle, z):
+        radius, speed, angular_speed = z
+        if radius <= R_stop or angular_speed <= W_min:
+            raise ArithmeticError
+        dV, dW = accelerations(radius, speed, angle, angular_speed)
+        return np.array([speed, dV, dW])/angular_speed
 
-# -----------------------------------------------------
-# Henon's correction at section crossings
-# Section: theta = 2*pi*k
-# -----------------------------------------------------
-
-def henon_crossing(r, th, dr, w, target):
-
-    def F(theta, z):
-
-        rr, vv, ww = z
-
-        if rr <= r_stop or ww <= omega_min:
-            raise ArithmeticError("Invalid crossing")
-
-        acc_r = (
-            rr*ww**2
-            + g*cos(theta)
-            - kappa*(rr-r_rest)
-        )/(1+mu)
-
-        acc_theta = (
-            -2*vv*ww-g*sin(theta)
-        )/rr
-
-        return np.array([
-            vv/ww,
-            acc_r/ww,
-            acc_theta/ww
-        ])
-
-    h = target-th
-
-    z = np.array([r, dr, w], dtype=float)
-
-    substeps = max(1, int(np.ceil(abs(h)/0.002)))
-
-    hs = h/substeps
-
-    for j in range(substeps):
-
-        theta = th+j*hs
-
-        z = rk4(F, theta, z, hs)
-
-        if (
-            z[0] <= r_stop
-            or z[2] <= omega_min
-            or not np.all(np.isfinite(z))
-        ):
-            raise ArithmeticError("Invalid intersection")
-
+    z = np.array([R, V, W])
+    delta = target-theta
+    count = max(1, int(np.ceil(abs(delta)/0.002)))
+    h = delta/count
+    for j in range(count):
+        z = rk4(field, theta+j*h, z, h)
+        if not np.isfinite(z).all() or z[0] <= R_stop or z[2] <= W_min:
+            raise ArithmeticError
     return z[0], z[1]
 
-# -----------------------------------------------------
-# Mechanical energy
-# -----------------------------------------------------
 
-def energy(r, th, dr, w):
+# Puntos de retorno y malla 
 
-    return (
-        0.5*(1+mu)*dr**2
-        + 0.5*r**2*w**2
-        + 0.5*kappa*(r-r_rest)**2
-        - g*r*cos(th)
-    )
 
-# -----------------------------------------------------
-# Main integration loop
-# -----------------------------------------------------
+roots = np.roots([0.5*b, -(b+a), 0.5*b-epsilon])
+positive = np.sort(roots.real[(abs(roots.imag) < 1e-10) & (roots.real > 0)])
+if positive.size == 0:
+    raise ValueError("No hay punto de retorno positivo.")
+Rmax = positive[-1]
+Rmin = max(R_stop, positive[0]) if positive.size == 2 else R_stop
+if Rmin >= Rmax:
+    raise ValueError("Intervalo radial vacío.")
+
+R_grid = np.linspace(Rmin, Rmax, 25)
+Vmax = np.sqrt(2*np.max(epsilon-potential(R_grid))/(1+mu))
+R, V = np.meshgrid(R_grid, np.linspace(-Vmax, Vmax, 20))
+rad = 2*(epsilon-potential(R)) - (1+mu)*V**2
+valid = (R > R_stop) & (rad > 0)
+R, V, W = R[valid], V[valid], np.sqrt(rad[valid])/R[valid]
+n = len(R)
+if n == 0:
+    raise ValueError("No hay condiciones iniciales admisibles.")
+y = np.array([R, V, np.zeros(n), W])
+points = [[] for _ in range(n)]
+crossing_count = np.zeros(n, dtype=int)
+active = np.ones(n, dtype=bool)
+max_error = 0.0
+
+# Integración
 
 for step in range(Nsteps):
-
-    current_time = step*dt
-
-    y_old = y.copy()
-
-    y_new = rk4(dyn, current_time, y_old, dt)
-
-    r_old = y_old[:n]
-    th_old = y_old[n:2*n]
-    dr_old = y_old[2*n:3*n]
-    w_old = y_old[3*n:]
-
-    r_new = y_new[:n]
-    th_new = y_new[n:2*n]
-    dr_new = y_new[2*n:3*n]
-    w_new = y_new[3*n:]
-
-    # Check valid trajectories
-
-    good = (
-        np.isfinite(r_new)
-        & np.isfinite(th_new)
-        & np.isfinite(dr_new)
-        & np.isfinite(w_new)
-        & (r_new > r_stop)
-        & (r_old > r_stop)
-    )
-
-    active &= good
-
-    # Detect upward crossings of theta = 2*pi*k
-
-    target = 2*pi*np.ceil(th_old/(2*pi))
-
-    crossed = (
-        active
-        & (th_old < target-1e-12)
-        & (th_new >= target)
-        & (w_new > omega_min)
-        & (w_old > omega_min)
-    )
-
-    for i in np.flatnonzero(crossed):
-
-        try:
-
-            rr, vv = henon_crossing(
-                r_old[i],
-                th_old[i],
-                dr_old[i],
-                w_old[i],
-                target[i]
-            )
-
-        except (
-            ArithmeticError,
-            FloatingPointError,
-            OverflowError
-        ):
-            continue
-
-        crossing_count[i] += 1
-
-        if crossing_count[i] > Trans:
-
-            r_points[i].append(rr)
-            dr_points[i].append(vv)
-
-    # Keep stopped trajectories inactive
-
-    for part in range(4):
-
-        sl = slice(part*n, (part+1)*n)
-
-        y_new[sl][~active] = y_old[sl][~active]
-
-    y = y_new
-
-    # Energy conservation check
-
-    if step % 100 == 0:
-
-        err = abs(
-            energy(r_new, th_new, dr_new, w_new)-Et
-        )
-
-        max_energy_error[active] = np.maximum(
-            max_energy_error[active],
-            err[active]
-        )
-
-    if not np.any(active):
+    y_new = rk4(dyn, step*dtau, y, dtau)
+    R, V, theta, W = y
+    R_new, V_new, theta_new, W_new = y_new
+    active &= np.isfinite(y_new).all(axis=0) & (R > R_stop) & (R_new > R_stop)
+    if not active.any():
         break
 
-# -----------------------------------------------------
-# Numerical results
-# -----------------------------------------------------
+    target = 2*np.pi*np.ceil(theta/(2*np.pi))
+    crossed = (active & (theta < target-1e-12) & (theta_new >= target)
+               & (W > W_min) & (W_new > W_min))
+    for i in np.flatnonzero(crossed):
+        try:
+            point = henon_crossing(R[i], V[i], theta[i], W[i], target[i])
+        except (ArithmeticError, FloatingPointError, OverflowError):
+            continue
+        crossing_count[i] += 1
+        if crossing_count[i] > Trans:
+            points[i].append(point)
 
-print(f"Trajectories: {n}")
-print(f"Still active: {active.sum()}")
-print(f"Maximum energy error: {max_energy_error.max():.3e}")
+    if step % 100 == 0 or step == Nsteps-1:
+        error = np.abs(energy(*y_new[:, active])-epsilon)
+        max_error = max(max_error, error.max())
+    y_new[:, ~active] = y[:, ~active]
+    y = y_new
 
-# -----------------------------------------------------
-# Colors according to initial condition
-# -----------------------------------------------------
+print(f"Trayectorias: {n}; activas: {active.sum()}")
+print(f"Error máximo de energía adimensional (muestreado): {max_error:.3e}")
+print(f"R máximo = {Rmax:.8f}; radio físico máximo = {r0*Rmax:.8f} m")
 
-colors = [
-    'red',
-    'orange',
-    'yellow',
-    'green',
-    'blue',
-    'purple'
-]
-
-orbit_colors = [
-    colors[i % len(colors)]
-    for i in range(n)
-]
-
-# -----------------------------------------------------
-# Poincare map
-# -----------------------------------------------------
-
+# Sección en coordenadas adimensionales; escala física equivalente arriba
 fig, ax = plt.subplots(figsize=(8, 6))
+colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
+for i, orbit in enumerate(points):
+    if orbit:
+        radii, speeds = np.asarray(orbit).T
+        ax.scatter(radii, speeds, s=1, color=colors[i % len(colors)],
+                   linewidths=0, rasterized=True)
 
-for i in range(n):
-
-    if r_points[i]:
-
-        ax.scatter(
-            r_points[i],
-            dr_points[i],
-            s=1,
-            color=orbit_colors[i],
-            linewidths=0,
-            rasterized=True
-        )
-
-# -----------------------------------------------------
-# Boundary of the admissible region
-# -----------------------------------------------------
-
-rb = np.linspace(rmin, rmax, 400)
-
-vb = np.sqrt(
-    np.maximum(
-        0,
-        2*(Et-potential(rb))/(1+mu)
-    )
-)
-
-ax.plot(rb, vb, color='black', lw=0.8)
-ax.plot(rb, -vb, color='black', lw=0.8)
-
-# -----------------------------------------------------
-# Graph formatting
-# -----------------------------------------------------
-
-ax.set_xlim(rmin, rmax*1.04)
-
-ax.set_xlabel(r"$r$", fontsize=16)
-ax.set_ylabel(r"$\dot{r}$", fontsize=16)
-
-ax.tick_params(axis="both", labelsize=12)
-
-ax.text(
-    0.97, 0.97,
-    rf'$\mu={mu},\quad E={Et}$',
-    transform=ax.transAxes,
-    ha='right',
-    va='top',
-    fontsize=14
-)
-
+ax.set_xlim(Rmin, 4.0/r0)
+ax.set_xlabel(r'$R = \Gamma/r_0$', fontsize=16)
+ax.set_ylabel(r'$V = dR/d\tau$', fontsize=16)
+physical = ax.secondary_xaxis('top', functions=(lambda R: r0*R, lambda r: r/r0))
+physical.set_xlabel(r'$\Gamma$ (m)')
+physical.set_xticks([1, 2, 3, 4])
+ax.tick_params(axis='both', labelsize=12)
+ax.set_title(rf'$\mu={mu:g},\qquad \varepsilon={epsilon:.4f}$', fontsize=15, pad=12)
 ax.set_box_aspect(1)
-
-plt.tight_layout()
-
-plt.savefig(
-    'SCP.pdf',
-    format='pdf',
-    bbox_inches='tight',
-    dpi=800
-)
-
+fig.tight_layout()
+fig.savefig('SCP1.pdf', bbox_inches='tight', dpi=800)
 plt.show()
