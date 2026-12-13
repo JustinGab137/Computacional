@@ -1,0 +1,489 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 14.3' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     16737,        479]
+NotebookOptionsPosition[     13238,        415]
+NotebookOutlinePosition[     13637,        431]
+CellTagsIndexPosition[     13594,        428]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Actividad 11 - Euler-Lagrange adimensionalizado", "Title",ExpressionUUID->"6b90201e-4208-4d08-a1b6-99c03ed76341"],
+
+Cell["\<\
+(* P\[EAcute]ndulo de longitud variable acoplado a un resorte horizontal *)\
+\>", "Input",
+ CellLabel->"In[1]:=",ExpressionUUID->"01ac3965-0869-431f-8a83-de2c9f1637c6"],
+
+Cell["xB[t_] := r[t] + ls - r0", "Input",
+ CellChangeTimes->{{4.00564321760469*^9, 4.005643233736957*^9}},
+ CellLabel->"In[2]:=",ExpressionUUID->"7e7ce192-0f58-4c02-8a98-b5b132a80e9e"],
+
+Cell["\<\
+X[t_] := xP + r[t] Sin[\[Theta][t]]
+Z[t_] := -r[t] Cos[\[Theta][t]]\
+\>", "Input",
+ CellLabel->"In[3]:=",ExpressionUUID->"7203f7e6-a8ef-4360-b062-f450f15ebdd8"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Componentes de velocidad*)
+
+vB = D[xB[t], t] // Simplify
+vX = D[X[t], t] // Simplify
+vZ = D[Z[t], t] // Simplify\
+\>", "Input",
+ CellChangeTimes->{4.005643212070327*^9},
+ CellLabel->"In[5]:=",ExpressionUUID->"ab7fbafa-0467-47f0-8262-69a37c06a7f5"],
+
+Cell[BoxData[
+ RowBox[{
+  SuperscriptBox["r", "\[Prime]",
+   MultilineFunction->None], "[", "t", "]"}]], "Output",
+ CellChangeTimes->{{4.0056431628918467`*^9, 4.0056431771018143`*^9}, 
+   4.005643350689191*^9, 4.00619144355472*^9},
+ CellLabel->"Out[7]=",ExpressionUUID->"88ec0d02-a565-4ef3-902f-74634d405f5a"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"Sin", "[", 
+    RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+   RowBox[{
+    SuperscriptBox["r", "\[Prime]",
+     MultilineFunction->None], "[", "t", "]"}]}], "+", 
+  RowBox[{
+   RowBox[{"Cos", "[", 
+    RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+   RowBox[{"r", "[", "t", "]"}], " ", 
+   RowBox[{
+    SuperscriptBox["\[Theta]", "\[Prime]",
+     MultilineFunction->None], "[", "t", "]"}]}]}]], "Output",
+ CellChangeTimes->{{4.0056431628918467`*^9, 4.0056431771018143`*^9}, 
+   4.005643350689191*^9, 4.006191443566326*^9},
+ CellLabel->"Out[8]=",ExpressionUUID->"ed4fe970-9a27-4769-b30d-50392781583b"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"-", 
+    RowBox[{"Cos", "[", 
+     RowBox[{"\[Theta]", "[", "t", "]"}], "]"}]}], " ", 
+   RowBox[{
+    SuperscriptBox["r", "\[Prime]",
+     MultilineFunction->None], "[", "t", "]"}]}], "+", 
+  RowBox[{
+   RowBox[{"r", "[", "t", "]"}], " ", 
+   RowBox[{"Sin", "[", 
+    RowBox[{"\[Theta]", "[", "t", "]"}], "]"}], " ", 
+   RowBox[{
+    SuperscriptBox["\[Theta]", "\[Prime]",
+     MultilineFunction->None], "[", "t", "]"}]}]}]], "Output",
+ CellChangeTimes->{{4.0056431628918467`*^9, 4.0056431771018143`*^9}, 
+   4.005643350689191*^9, 4.006191443567211*^9},
+ CellLabel->"Out[9]=",ExpressionUUID->"7f3328f1-a464-413c-aefe-61b4f7edacc4"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Energ\[IAcute]a cin\[EAcute]tica del sistema*)
+
+Tc = (M/2) vB^2 + (m/2) (vX^2 + vZ^2) // Expand;
+Tc = Tc /. {r'[t] -> v, \[Theta]'[t] -> \[Omega], r[t] -> r, \[Theta][t] -> \
+\[Theta]} // FullSimplify\
+\>", "Input",
+ CellChangeTimes->{4.005643291610003*^9},
+ CellLabel->"In[10]:=",ExpressionUUID->"8201aeb2-1f57-48ce-b1a7-66115681519f"],
+
+Cell[BoxData[
+ RowBox[{
+  FractionBox["1", "2"], " ", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"m", "+", "M"}], ")"}], " ", 
+     SuperscriptBox["v", "2"]}], "+", 
+    RowBox[{"m", " ", 
+     SuperscriptBox["r", "2"], " ", 
+     SuperscriptBox["\[Omega]", "2"]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{4.005643177155258*^9, 4.005643350708378*^9, 
+  4.006191443610915*^9},
+ CellLabel->"Out[13]=",ExpressionUUID->"7a009348-c677-4272-9ede-452ba927d27b"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Energ\[IAcute]a potencial*)
+
+Vp = (k/2) (r[t] - r0)^2 + m g Z[t] /. {r[t] -> r, \[Theta][t] -> \[Theta]} \
+// FullSimplify\
+\>", "Input",
+ CellChangeTimes->{{4.0056432517231493`*^9, 4.005643254459806*^9}, 
+   4.005643289167284*^9},
+ CellLabel->"In[14]:=",ExpressionUUID->"4a694c88-7902-4891-8b19-671ce1150d89"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   FractionBox["1", "2"], " ", "k", " ", 
+   SuperscriptBox[
+    RowBox[{"(", 
+     RowBox[{"r", "-", "r0"}], ")"}], "2"]}], "-", 
+  RowBox[{"g", " ", "m", " ", "r", " ", 
+   RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}]], "Output",
+ CellChangeTimes->{4.005643177188972*^9, 4.00564335073512*^9, 
+  4.006191443641584*^9},
+ CellLabel->"Out[16]=",ExpressionUUID->"de4ea63a-aafa-4c98-b362-616e4f8b6133"]
+}, Open  ]],
+
+Cell["FR = (1/2) (M + m) \[Gamma]r v^2 + (1/2) m \[Gamma]\[Theta] r^2 \
+\[Omega]^2;", "Input",
+ CellChangeTimes->{{4.005643264639102*^9, 4.0056432679554977`*^9}},
+ CellLabel->"In[17]:=",ExpressionUUID->"79c7a9f0-22d7-4c53-97ba-6aea40b84cac"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Lagrangiano L = T - V*)
+
+SetAttributes[{M, m, k, r0, g, ls, \[Gamma]r, \[Gamma]\[Theta]}, Constant]
+L[r_, \[Theta]_, v_, \[Omega]_] := Tc - Vp
+L[r, \[Theta], v, \[Omega]] // FullSimplify\
+\>", "Input",
+ CellChangeTimes->{4.005643295525155*^9},
+ CellLabel->"In[18]:=",ExpressionUUID->"b8ae76f1-ffc5-4342-8382-81c98e607300"],
+
+Cell[BoxData[
+ RowBox[{
+  FractionBox["1", "2"], " ", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", "k"}], " ", 
+     SuperscriptBox[
+      RowBox[{"(", 
+       RowBox[{"r", "-", "r0"}], ")"}], "2"]}], "+", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"m", "+", "M"}], ")"}], " ", 
+     SuperscriptBox["v", "2"]}], "+", 
+    RowBox[{"m", " ", 
+     SuperscriptBox["r", "2"], " ", 
+     SuperscriptBox["\[Omega]", "2"]}], "+", 
+    RowBox[{"2", " ", "g", " ", "m", " ", "r", " ", 
+     RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{4.005643177326069*^9, 4.005643350873337*^9, 
+  4.0061914437834377`*^9},
+ CellLabel->"Out[22]=",ExpressionUUID->"d837b588-cb2d-4efc-9986-fca69e30120e"]
+}, Open  ]],
+
+Cell["\<\
+(* ---------------------------------------------------------- *)
+(*Ecuaciones de Euler-Lagrange con disipaci\[OAcute]n   *)
+(*   d/dt(dL/dq') - dL/dq + dFR/dq' = 0                        *)
+(* ---------------------------------------------------------- *)
+
+
+reglas = {Dt[r, t] -> v, Dt[\[Theta], t] -> \[Omega], Dt[v, t] -> va, Dt[\
+\[Omega], t] -> \[Omega]a};
+\
+\>", "Input",
+ CellChangeTimes->{{4.0056432991464453`*^9, 4.005643308680785*^9}},
+ CellLabel->"In[23]:=",ExpressionUUID->"3e6db452-4e0f-4475-9e1a-2bded46dc299"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Ecuaci\[OAcute]n para r*)
+
+Ecu1 = (Dt[D[L[r, \[Theta], v, \[Omega]], v], t] - D[L[r, \[Theta], v, \
+\[Omega]], r] + D[FR, v]) /. reglas // FullSimplify\
+\>", "Input",
+ CellChangeTimes->{4.005643306418709*^9},
+ CellLabel->"In[31]:=",ExpressionUUID->"aa1909e2-1742-4a85-b6f4-a439b7c17296"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"k", " ", 
+   RowBox[{"(", 
+    RowBox[{"r", "-", "r0"}], ")"}]}], "+", 
+  RowBox[{
+   RowBox[{"(", 
+    RowBox[{"m", "+", "M"}], ")"}], " ", 
+   RowBox[{"(", 
+    RowBox[{"va", "+", 
+     RowBox[{"v", " ", "\[Gamma]r"}]}], ")"}]}], "-", 
+  RowBox[{"m", " ", "r", " ", 
+   SuperscriptBox["\[Omega]", "2"]}], "-", 
+  RowBox[{"g", " ", "m", " ", 
+   RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}]], "Output",
+ CellChangeTimes->{4.005643177430839*^9, 4.005643350985475*^9, 
+  4.006191443893435*^9},
+ CellLabel->"Out[33]=",ExpressionUUID->"e5f40529-667f-4918-a349-89ef3123a043"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Ecuaci\[OAcute]n para \[Theta]*)
+
+Ecu2 = (Dt[D[L[r, \[Theta], v, \[Omega]], \[Omega]], t] - D[L[r, \[Theta], v, \
+\[Omega]], \[Theta]] + D[FR, \[Omega]]) /. reglas // FullSimplify\
+\>", "Input",
+ CellChangeTimes->{4.0056433112278433`*^9},
+ CellLabel->"In[34]:=",ExpressionUUID->"1656a91d-6722-4dee-b7cc-b6ae815056b0"],
+
+Cell[BoxData[
+ RowBox[{"m", " ", "r", " ", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{"2", " ", "v", " ", "\[Omega]"}], "+", 
+    RowBox[{"r", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"\[Gamma]\[Theta]", " ", "\[Omega]"}], "+", "\[Omega]a"}], 
+      ")"}]}], "+", 
+    RowBox[{"g", " ", 
+     RowBox[{"Sin", "[", "\[Theta]", "]"}]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{4.0056431774673233`*^9, 4.005643351018446*^9, 
+  4.006191443933263*^9},
+ CellLabel->"Out[36]=",ExpressionUUID->"d0d4adc7-f1f7-4600-89dc-ed50aad25ae1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Aceleraciones*)
+
+sol = Solve[Ecu1 == 0 && Ecu2 == 0, {va, \[Omega]a}] // FullSimplify\
+\>", "Input",
+ CellChangeTimes->{4.005643314335577*^9},
+ CellLabel->"In[37]:=",ExpressionUUID->"163d4a09-290a-45df-8894-a2db8729384b"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"va", "\[Rule]", 
+     FractionBox[
+      RowBox[{
+       RowBox[{"k", " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"-", "r"}], "+", "r0"}], ")"}]}], "-", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"m", "+", "M"}], ")"}], " ", "v", " ", "\[Gamma]r"}], "+", 
+       RowBox[{"m", " ", "r", " ", 
+        SuperscriptBox["\[Omega]", "2"]}], "+", 
+       RowBox[{"g", " ", "m", " ", 
+        RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}], 
+      RowBox[{"m", "+", "M"}]]}], ",", 
+    RowBox[{"\[Omega]a", "\[Rule]", 
+     RowBox[{"-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"2", " ", "v", " ", "\[Omega]"}], "+", 
+        RowBox[{"r", " ", "\[Gamma]\[Theta]", " ", "\[Omega]"}], "+", 
+        RowBox[{"g", " ", 
+         RowBox[{"Sin", "[", "\[Theta]", "]"}]}]}], "r"]}]}]}], "}"}], 
+  "}"}]], "Output",
+ CellChangeTimes->{4.005643177656385*^9, 4.005643351204729*^9, 
+  4.006191444128929*^9},
+ CellLabel->"Out[39]=",ExpressionUUID->"a2a418b2-d467-4257-bbf8-57c549c18405"]
+}, Open  ]],
+
+Cell["\<\
+(* Adimensionalizaci\[OAcute]n *)
+\
+\>", "Input",
+ CellChangeTimes->{4.005643317441457*^9},
+ CellLabel->"In[40]:=",ExpressionUUID->"538ca9a5-a164-4613-9db1-281997b3fc8e"],
+
+Cell["t0 = 1/\[Omega]0;", "Input",
+ CellLabel->"In[42]:=",ExpressionUUID->"f0e3f15d-1c64-458c-9e03-3ae81321f3a6"],
+
+Cell["\<\
+adim = {r -> r0 R, v -> (r0/t0) Rp, \[Omega] -> \[Theta]p/t0,
+   va -> (r0/t0^2) Rpp, \[Omega]a -> \[Theta]pp/t0^2,
+   M -> \[Mu] m, g -> a r0/t0^2, k -> b m/t0^2,
+   \[Gamma]r -> \[Alpha]r/((1 + \[Mu]) t0), \[Gamma]\[Theta] -> \[Alpha]\
+\[Theta]/t0};
+   \
+\>", "Input",
+ CellChangeTimes->{4.005643323993417*^9},
+ CellLabel->"In[43]:=",ExpressionUUID->"0e13158b-3e1d-41dc-ba76-4bd1f4e39acf"],
+
+Cell["\<\
+supuestos = {\[Omega]0 > 0, r0 > 0, m > 0, R > 0, \[Mu] > -1};
+\
+\>", "Input",
+ CellChangeTimes->{4.005643322135956*^9},
+ CellLabel->"In[45]:=",ExpressionUUID->"ab694729-482c-480b-98fb-ca4cdf60cfa7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+solAd = Solve[(Ecu1 == 0 && Ecu2 == 0) /. adim, {Rpp, \[Theta]pp}] // \
+FullSimplify[#, Assumptions -> supuestos] &
+\
+\>", "Input",
+ CellChangeTimes->{4.0056433383774633`*^9},
+ CellLabel->"In[47]:=",ExpressionUUID->"93dd36aa-24b1-4264-a48e-8f9e8f507364"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"Rpp", "\[Rule]", 
+     FractionBox[
+      RowBox[{"b", "-", 
+       RowBox[{"b", " ", "R"}], "-", 
+       RowBox[{"Rp", " ", "\[Alpha]r"}], "+", 
+       RowBox[{"R", " ", 
+        SuperscriptBox["\[Theta]p", "2"]}], "+", 
+       RowBox[{"a", " ", 
+        RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}], 
+      RowBox[{"1", "+", "\[Mu]"}]]}], ",", 
+    RowBox[{"\[Theta]pp", "\[Rule]", 
+     RowBox[{"-", 
+      FractionBox[
+       RowBox[{
+        RowBox[{"2", " ", "Rp", " ", "\[Theta]p"}], "+", 
+        RowBox[{"R", " ", "\[Alpha]\[Theta]", " ", "\[Theta]p"}], "+", 
+        RowBox[{"a", " ", 
+         RowBox[{"Sin", "[", "\[Theta]", "]"}]}]}], "R"]}]}]}], "}"}], 
+  "}"}]], "Output",
+ CellChangeTimes->{4.006191444340061*^9},
+ CellLabel->"Out[47]=",ExpressionUUID->"bc808697-b72b-4f63-8518-a2352acf9ca1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(*Ecuaciones adimensionalizadas*)
+
+Rpp == (Rpp /. solAd[[1]])
+\[Theta]pp == (\[Theta]pp /. solAd[[1]])\
+\>", "Input",
+ CellChangeTimes->{4.005643341733165*^9},
+ CellLabel->"In[49]:=",ExpressionUUID->"dbf971b9-b470-4cdd-858b-5fcd7c464408"],
+
+Cell[BoxData[
+ RowBox[{"Rpp", "\[Equal]", 
+  FractionBox[
+   RowBox[{"b", "-", 
+    RowBox[{"b", " ", "R"}], "-", 
+    RowBox[{"Rp", " ", "\[Alpha]r"}], "+", 
+    RowBox[{"R", " ", 
+     SuperscriptBox["\[Theta]p", "2"]}], "+", 
+    RowBox[{"a", " ", 
+     RowBox[{"Cos", "[", "\[Theta]", "]"}]}]}], 
+   RowBox[{"1", "+", "\[Mu]"}]]}]], "Output",
+ CellChangeTimes->{4.006191444354368*^9},
+ CellLabel->"Out[51]=",ExpressionUUID->"2ba2db5c-6168-4adc-9ec9-f57196c5ad0c"],
+
+Cell[BoxData[
+ RowBox[{"\[Theta]pp", "\[Equal]", 
+  RowBox[{"-", 
+   FractionBox[
+    RowBox[{
+     RowBox[{"2", " ", "Rp", " ", "\[Theta]p"}], "+", 
+     RowBox[{"R", " ", "\[Alpha]\[Theta]", " ", "\[Theta]p"}], "+", 
+     RowBox[{"a", " ", 
+      RowBox[{"Sin", "[", "\[Theta]", "]"}]}]}], "R"]}]}]], "Output",
+ CellChangeTimes->{4.006191444355514*^9},
+ CellLabel->"Out[52]=",ExpressionUUID->"813e3a36-d097-4850-a7b4-b9b354780795"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{900, 593.25},
+WindowMargins->{{-2.25, Automatic}, {Automatic, -22.5}},
+FrontEndVersion->"14.3 para Linux x86 (64-bit) (July 8, 2025)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"8f1e7b03-1c29-4c8b-a598-2005ba43c11a"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 119, 0, 157, "Title",ExpressionUUID->"6b90201e-4208-4d08-a1b6-99c03ed76341"],
+Cell[698, 24, 178, 3, 29, "Input",ExpressionUUID->"01ac3965-0869-431f-8a83-de2c9f1637c6"],
+Cell[879, 29, 184, 2, 29, "Input",ExpressionUUID->"7e7ce192-0f58-4c02-8a98-b5b132a80e9e"],
+Cell[1066, 33, 170, 4, 46, "Input",ExpressionUUID->"7203f7e6-a8ef-4360-b062-f450f15ebdd8"],
+Cell[CellGroupData[{
+Cell[1261, 41, 259, 8, 97, "Input",ExpressionUUID->"ab7fbafa-0467-47f0-8262-69a37c06a7f5"],
+Cell[1523, 51, 309, 6, 33, "Output",ExpressionUUID->"88ec0d02-a565-4ef3-902f-74634d405f5a"],
+Cell[1835, 59, 658, 17, 33, "Output",ExpressionUUID->"ed4fe970-9a27-4769-b30d-50392781583b"],
+Cell[2496, 78, 679, 18, 33, "Output",ExpressionUUID->"7f3328f1-a464-413c-aefe-61b4f7edacc4"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[3212, 101, 348, 8, 80, "Input",ExpressionUUID->"8201aeb2-1f57-48ce-b1a7-66115681519f"],
+Cell[3563, 111, 487, 14, 45, "Output",ExpressionUUID->"7a009348-c677-4272-9ede-452ba927d27b"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4087, 130, 322, 8, 63, "Input",ExpressionUUID->"4a694c88-7902-4891-8b19-671ce1150d89"],
+Cell[4412, 140, 430, 11, 45, "Output",ExpressionUUID->"de4ea63a-aafa-4c98-b362-616e4f8b6133"]
+}, Open  ]],
+Cell[4857, 154, 241, 3, 29, "Input",ExpressionUUID->"79c7a9f0-22d7-4c53-97ba-6aea40b84cac"],
+Cell[CellGroupData[{
+Cell[5123, 161, 334, 8, 97, "Input",ExpressionUUID->"b8ae76f1-ffc5-4342-8382-81c98e607300"],
+Cell[5460, 171, 733, 21, 45, "Output",ExpressionUUID->"d837b588-cb2d-4efc-9986-fca69e30120e"]
+}, Open  ]],
+Cell[6208, 195, 532, 12, 148, "Input",ExpressionUUID->"3e6db452-4e0f-4475-9e1a-2bded46dc299"],
+Cell[CellGroupData[{
+Cell[6765, 211, 299, 7, 63, "Input",ExpressionUUID->"aa1909e2-1742-4a85-b6f4-a439b7c17296"],
+Cell[7067, 220, 603, 17, 34, "Output",ExpressionUUID->"e5f40529-667f-4918-a349-89ef3123a043"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[7707, 242, 329, 7, 63, "Input",ExpressionUUID->"1656a91d-6722-4dee-b7cc-b6ae815056b0"],
+Cell[8039, 251, 537, 14, 34, "Output",ExpressionUUID->"d0d4adc7-f1f7-4600-89dc-ed50aad25ae1"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[8613, 270, 233, 6, 63, "Input",ExpressionUUID->"163d4a09-290a-45df-8894-a2db8729384b"],
+Cell[8849, 278, 1076, 30, 49, "Output",ExpressionUUID->"a2a418b2-d467-4257-bbf8-57c549c18405"]
+}, Open  ]],
+Cell[9940, 311, 180, 5, 46, "Input",ExpressionUUID->"538ca9a5-a164-4613-9db1-281997b3fc8e"],
+Cell[10123, 318, 113, 1, 29, "Input",ExpressionUUID->"f0e3f15d-1c64-458c-9e03-3ae81321f3a6"],
+Cell[10239, 321, 401, 9, 97, "Input",ExpressionUUID->"0e13158b-3e1d-41dc-ba76-4bd1f4e39acf"],
+Cell[10643, 332, 209, 5, 46, "Input",ExpressionUUID->"ab694729-482c-480b-98fb-ca4cdf60cfa7"],
+Cell[CellGroupData[{
+Cell[10877, 341, 264, 6, 46, "Input",ExpressionUUID->"93dd36aa-24b1-4264-a48e-8f9e8f507364"],
+Cell[11144, 349, 875, 24, 53, "Output",ExpressionUUID->"bc808697-b72b-4f63-8518-a2352acf9ca1"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[12056, 378, 248, 7, 80, "Input",ExpressionUUID->"dbf971b9-b470-4cdd-858b-5fcd7c464408"],
+Cell[12307, 387, 467, 12, 53, "Output",ExpressionUUID->"2ba2db5c-6168-4adc-9ec9-f57196c5ad0c"],
+Cell[12777, 401, 433, 10, 49, "Output",ExpressionUUID->"813e3a36-d097-4850-a7b4-b9b354780795"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+
