@@ -27,7 +27,7 @@ theta0 = 0.1
 W0 = 0.0
 
 # Amplitudes del forzamiento
-gamma_min, gamma_max, dgamma = 0.97090, 0.97106, 0.00000016
+gamma_min, gamma_max, dgamma = 0.0, 1.0, 0.001
 gamma = np.round(np.arange(gamma_min, gamma_max+dgamma/2, dgamma), 9)
 n_orbitas = len(gamma)
 
@@ -62,7 +62,6 @@ def dyn(tau, y):
     dx4 = ((2*V*W+a*s)*x1/R**2 - 2*W*x2/R
            - a*c*x3/R - (2*V/R+alpha_theta)*x4)
     return np.concatenate([dR, dV, dtheta, dW, dx1, dx2, dx3, dx4])
-
 # Runge-Kutta de cuarto orden
 def rk4(f, t, y, h):
     k1 = h*f(t, y)
@@ -113,7 +112,7 @@ lambda_max[~active] = np.nan
 print("Órbitas admisibles:", active.sum(), "de", n_orbitas)
 
 W_strobe[:, ~active] = np.nan
-np.savez_compressed("Simulacion_MLE.npz", gamma=gamma, W_strobe=W_strobe,
+np.savez_compressed("Simulacion_0_1.npz", gamma=gamma, W_strobe=W_strobe,
                     lambda_max=lambda_max)
 
 # Diagrama de bifurcación coloreado por el MLE de cada órbita
@@ -130,14 +129,14 @@ fig.subplots_adjust(left=0.115, right=0.965, bottom=0.135, top=0.815)
 for i in range(n_orbitas):
     if np.isfinite(lambda_max[i]):
         ax.scatter(np.full(Nkeep, gamma[i]), np.abs(W_strobe[:, i]),
-                   s=0.15, color=cmap(norm(lambda_max[i])),
+                   s=0.48, color=cmap(norm(lambda_max[i])),
                    linewidths=0, rasterized=True)
 
 ax.set_xlabel(r'$\gamma$', fontsize=22)
 ax.set_ylabel(r'$|\dot{\theta}(nT)|$', fontsize=21)
 ax.set_xlim(gamma_min, gamma_max)
-ticks = np.linspace(gamma_min, gamma_max, 5)
-ax.set_xticks(ticks, [f"{v:.5f}" for v in ticks])
+ticks = np.linspace(gamma_min, gamma_max, 6)
+ax.set_xticks(ticks, [f"{v:.1f}" for v in ticks])
 ax.tick_params(axis='both', labelsize=15, length=5)
 ax.margins(y=0.105)
 ax.text(0.02, 0.965, rf'$k={k:g}\ \mathrm{{N/m}}$', transform=ax.transAxes,
@@ -145,33 +144,19 @@ ax.text(0.02, 0.965, rf'$k={k:g}\ \mathrm{{N/m}}$', transform=ax.transAxes,
 ax.text(0.98, 0.965, rf'$\Omega={om:g}$', transform=ax.transAxes,
         ha='right', va='top', fontsize=15)
 ax.text(0.98, 0.022,
-        rf'$(\gamma,\lambda_{{\max}})=({gamma[i_max]:.8f},\,{lambda_max[i_max]:.6f})$',
+        rf'$\gamma={gamma[i_max]:.3f}$',
         transform=ax.transAxes, ha='right', va='bottom', fontsize=14)
 
+# La barra y los puntos utilizan la misma escala lineal.
 barra = fig.add_axes([0.115, 0.90, 0.85, 0.036])
-
 escala = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
-
-cbar = fig.colorbar(escala, cax=barra,
-                    orientation='horizontal')
-
-# Divisiones igualmente espaciadas
-marcas = np.linspace(np.nanmin(lambda_max),
-                     np.nanmax(lambda_max), 5)
-
+cbar = fig.colorbar(escala, cax=barra, orientation='horizontal')
+marcas = np.linspace(norm.vmin, norm.vmax, 5)
 cbar.set_ticks(marcas)
 cbar.set_ticklabels([f"{v:.4f}" for v in marcas])
-
 cbar.ax.tick_params(labelsize=14)
-
-barra.text(-0.025, 0.5, r'$\lambda_{\max}$',
-           transform=barra.transAxes,
+barra.text(-0.025, 0.5, r'$\lambda_{\max}$', transform=barra.transAxes,
            ha='right', va='center', fontsize=19)
-
-plt.savefig("Bifurcacion_MLE.pdf",
-            bbox_inches="tight", dpi=600)
-
-plt.savefig("Bifurcacion_MLE.png",
-            bbox_inches="tight", dpi=250)
-
+plt.savefig("Bifurcacion_0_1.pdf", bbox_inches="tight", dpi=600)
+plt.savefig("Bifurcacion_0_1.png", bbox_inches="tight", dpi=250)
 plt.show()
