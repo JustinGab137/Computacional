@@ -27,7 +27,7 @@ theta0 = 0.1
 W0 = 0.0
 
 # Amplitudes del forzamiento
-gamma_min, gamma_max, dgamma = 0.97090, 0.97106, 0.00000016
+gamma_min, gamma_max, dgamma = 0.0, 1.0, 0.001
 gamma = np.round(np.arange(gamma_min, gamma_max+dgamma/2, dgamma), 9)
 n_orbitas = len(gamma)
 
@@ -73,8 +73,6 @@ def rk4(f, t, y, h):
 # Integración y renormalización cada periodo
 sum_log_norm = np.zeros(n_orbitas)
 active = np.ones(n_orbitas, dtype=bool)
-tension_min = np.full(n_orbitas,np.inf)
-R_min = np.full(n_orbitas, R0)
 for period in range(nTrans + nLyapunov):
     for step in range(steps_per_T):
         tau = (period*steps_per_T + step)*dt
@@ -82,8 +80,6 @@ for period in range(nTrans + nLyapunov):
         tension = (mu*(R*W**2 + a*cos(theta)) + b*(R-1)
                    + alpha_r*V - gamma*cos(om*tau))/(1+mu)
         # Excluir toda órbita que pierda tensión o longitud positiva.
-        tension_min[active] = np.minimum(tension_min[active], tension[active])
-        R_min[active] = np.minimum(R_min[active], R[active])
         active &= (R > 0) & (tension > 0)
         y_new = rk4(dyn, tau, y, dt)
         y_new.reshape(-1,n_orbitas)[:,~active] = y.reshape(-1,n_orbitas)[:,~active]
@@ -105,20 +101,42 @@ lambda_max = sum_log_norm/(nLyapunov*T)
 lambda_max[~active] = np.nan
 print("Órbitas admisibles:", active.sum(), "de", n_orbitas)
 
-# Figura para el póster
-fig, ax = plt.subplots(figsize=(9, 6))
-ax.axhline(0, color='black', lw=1, ls='--')
-ax.plot(gamma, lambda_max, color='#B11C3C', lw=1.15)
-ax.set_ylabel(r'$\lambda_{\max}$', fontsize=23)
-ax.set_xlabel(r'$\gamma$', fontsize=23)
+# Máximo entre las órbitas que conservaron la tensión
+if active.sum() == 0:
+    raise ValueError("No hay órbitas admisibles.")
+
+gamma_adm = gamma[active]
+lambda_adm = lambda_max[active]
+imax = np.argmax(lambda_adm)
+gamma_m = gamma_adm[imax]
+print("Máximo exponente de Lyapunov:", lambda_adm[imax])
+print("Gamma correspondiente:", gamma_m)
+
+# Gráfica del MLE en función de gamma
+fig, ax = plt.subplots(figsize=(9, 5.8))
+ax.axhline(0, color="0.72", lw=0.85)
+ax.plot(gamma, lambda_max, color="blue", lw=0.48)
+ax.set_xlabel(r"$\gamma$", fontsize=21)
+ax.set_ylabel(r"$\lambda_{\max}$", fontsize=21)
 ax.set_xlim(gamma_min, gamma_max)
-ticks = np.linspace(gamma_min, gamma_max, 5)
-ax.set_xticks(ticks, [f"{v:.5f}" for v in ticks])
-ax.axvline(0.97098, color='#303746', lw=1.2, ls='--', zorder=3)
-ax.set_title(r'$k=19.6\ \mathrm{N/m}$', fontsize=18, pad=12)
-ax.tick_params(axis='both', labelsize=16, length=6, width=1.2)
-ax.set_box_aspect(0.62)
+ticks = np.linspace(gamma_min, gamma_max, 6)
+ax.set_xticks(ticks, [f"{v:.1f}" for v in ticks])
+ax.tick_params(axis="both", labelsize=15)
+
+# Espacio para los parámetros dentro de la gráfica
+ymin = min(0, np.min(lambda_adm))
+ymax = max(0, np.max(lambda_adm))
+altura = ymax - ymin
+ax.set_ylim(ymin - 0.055*altura, ymax + 0.24*altura)
+
+ax.text(0.02, 0.98, f"$k={k}$ N/m", transform=ax.transAxes,
+        ha="left", va="top", fontsize=16)
+ax.text(0.98, 0.98, f"$\\Omega={om}$", transform=ax.transAxes,
+        ha="right", va="top", fontsize=16)
+ax.text(0.98, 0.895, f"$\\gamma_m={gamma_m:.3f}$", transform=ax.transAxes,
+        ha="right", va="top", fontsize=16)
+
 plt.tight_layout()
-plt.savefig("MLE.pdf", format="pdf", bbox_inches="tight", dpi=800)
-plt.savefig("MLE.png", bbox_inches="tight", dpi=320)
+plt.savefig("MLE_global.pdf", bbox_inches="tight")
+plt.savefig("MLE_global.png", bbox_inches="tight", dpi=320)
 plt.show()
