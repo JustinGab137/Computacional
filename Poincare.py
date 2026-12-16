@@ -6,13 +6,12 @@ g = 9.81
 M, m = 2.0, 1.0
 k = 20.0
 r0 = 2.0
-Et = 1.0
 mu = M/m
 r_eq = r0 + m*g/k
 omega0 = np.sqrt(g/r_eq)
 a = g/(r0*omega0**2)
 b = k/(m*omega0**2)
-epsilon = Et/(r0*omega0)**2
+epsilon = 1.0  # Energía adimensional H/(m*r0**2*omega0**2)
 
 Tmax, DT, Trans = 3000.0, 0.01, 0
 Nsteps = int(np.ceil(Tmax/DT))
@@ -101,6 +100,7 @@ def tension(R, V, theta, W):
     return (mu*(R*W**2 + a*np.cos(theta)) + b*(R-1))/(1+mu)
 
 tmin = tension(*y)
+print("Tensión inicial no positiva:", np.sum(tmin <= 0))
 
 # Integración
 for step in range(Nsteps):
@@ -141,19 +141,23 @@ if not any(validas[i] and len(orbit) for i, orbit in enumerate(points)):
     raise ValueError("No se encontraron cruces con tensión positiva.")
 
 # Sección de Poincaré
-fig, ax = plt.subplots(figsize=(8, 6))
+fig, ax = plt.subplots(figsize=(6.3, 6.3))
 colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
 for i, orbit in enumerate(points):
     if validas[i] and orbit:
         radii, speeds = np.asarray(orbit).T
-        ax.scatter(radii, speeds, s=1, color=colors[i % len(colors)],
+        ax.scatter(radii, speeds, s=0.75, color=colors[i % len(colors)],
                    linewidths=0, rasterized=True)
 
-# Límites de los retornos graficados y margen en los dos ejes
-R_izq, V_inf, R_der, V_sup = ax.dataLim.extents
-margen = 0.04*max(R_der-R_izq, 1e-6)
-V_lim = 1.06*max(abs(V_inf), abs(V_sup), 1e-6)
-ax.set_xlim(R_izq-margen, R_der+margen)
+# Frontera de energía en la sección. Usamos los mismos ejes en las dos figuras.
+Rc = 1 + a/b
+C = 2*epsilon + 2*a + a**2/b
+angulo = np.linspace(0, 2*np.pi, 800)
+ax.plot(Rc + np.sqrt(C/b)*np.cos(angulo),
+        np.sqrt(C/(1+mu))*np.sin(angulo), '--', lw=1.4, color='black')
+margen = 0.04*(Rmax-Rmin)
+ax.set_xlim(Rmin-margen, Rmax+margen)
+V_lim = 1.06*np.sqrt(C/(1+mu))
 ax.set_ylim(-V_lim, V_lim)
 ax.set_box_aspect(1)
 
@@ -165,8 +169,8 @@ ticks = ax.get_xticks()
 physical.set_xticks(r0*ticks)
 ax.tick_params(axis='both', labelsize=12)
 physical.tick_params(labelsize=12)
-ax.set_title(rf'$\mu={mu:g},\qquad \varepsilon={epsilon:.4f}$', fontsize=15, pad=12)
+ax.set_title(rf'$\mu={mu:g},\qquad \varepsilon={epsilon:g}$', fontsize=15, pad=12)
 fig.tight_layout()
-fig.savefig('SCP.pdf', bbox_inches='tight', dpi=800)
-fig.savefig('SCP.png', bbox_inches='tight', dpi=320)
+fig.savefig('SCP2.pdf', bbox_inches='tight', dpi=600)
+fig.savefig('SCP2.png', bbox_inches='tight', dpi=320)
 plt.show()
