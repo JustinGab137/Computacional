@@ -23,7 +23,7 @@ T = 2*pi/om
 # Condiciones iniciales
 R0 = 1+a/b
 V0 = 0.0
-theta0 = np.array([0.06, 0.08, 0.10, 0.12, 0.14, 0.16])  # rad
+theta0 = np.linspace(0.01, pi/2, 100)  # rad
 W0 = 0.0
 
 # Un ángulo inicial por órbita
@@ -116,9 +116,10 @@ fig, ax = plt.subplots(figsize=(9, 6))
 colors = ['#0055C8', '#E86B00', '#00816B', '#B32358', '#7039BD', '#008EBB']
 for i in range(n_orbitas):
     if active[i]:
-        ax.scatter(R_strobe[:, i], V_strobe[:, i], s=1.6, alpha=0.78,
-                   color=colors[i % len(colors)], linewidths=0,
-                   rasterized=True)
+        ax.scatter(R_strobe[:, i], V_strobe[:, i],
+           s=0.25, alpha=0.65,
+           color=colors[i % len(colors)],
+           linewidths=0, rasterized=True)
 
 ax.set_xlabel(r'$R(nT)$', fontsize=22)
 ax.set_ylabel(r'$\dot R(nT)$', fontsize=22)
